@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Search Results for "{{ query }}"</h2>
+<ul class="list-group">
+  {% for user in users %}
+    <li class="list-group-item">
+      <a href="{% url 'profile' user.username %}">{{ user.username }}</a>
+    </li>
+  {% empty %}
+    <li class="list-group-item">No users found.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

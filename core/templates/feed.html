@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load feed_extras %}
+{% block content %}
+<h2 class="mb-4">Feed</h2>
+{% for post in posts %}
+  <div class="post-card p-3 mb-4">
+    <div class="d-flex align-items-center mb-2">
+      {% if post.user.profile.profile_pic %}
+        <img src="{{ post.user.profile.profile_pic.url }}" class="profile-pic me-2" alt="Profile pic">
+      {% else %}
+        <img src="/static/default-profile.png" class="profile-pic me-2" alt="Profile pic">
+      {% endif %}
+      <a href="{% url 'profile' post.user.username %}" class="text-dark text-decoration-none"><strong>{{ post.user.username }}</strong></a>
+      <span class="text-muted ms-2" style="font-size:0.9em;">{{ post.created_at|date:'M d, Y H:i' }}</span>
+      {% if user == post.user %}
+        <a href="{% url 'delete_post' post.id %}" class="btn btn-outline-danger btn-sm ms-auto">Delete</a>
+      {% endif %}
+    </div>
+    <div class="d-flex justify-content-center align-items-center mb-2" style="width:100%;">
+      <div style="width: 400px; height: 400px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #f0f0f0; border-radius: 8px;">
+        <img src="{{ post.image.url }}" class="post-img" alt="Post image" style="width: 100%; height: 100%; object-fit: cover; object-position: center;">
+      </div>
+    </div>
+    <div class="d-flex gap-2 align-items-center mb-2">
+      <form method="post" action="{% url 'like_post' post.id %}" class="me-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm {% if post.id in liked_post_ids %}btn-danger{% else %}btn-outline-danger{% endif %}">
+          <i class="bi bi-heart{% if post.id in liked_post_ids %}-fill{% endif %}"></i> {% if post.id in liked_post_ids %}Unlike{% else %}Like{% endif %}
+        </button>
+      </form>
+      <span>{{ post.likes.count }} like{{ post.likes.count|pluralize }}</span>
+      <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#comments-{{ post.id }}">Comments ({{ post.comments.count }})</button>
+    </div>
+    <div class="collapse" id="comments-{{ post.id }}">
+      <div class="mb-2">
+        {% for comment in comments_by_post|get_item:post.id %}
+          <div class="mb-1 d-flex align-items-center">
+            <strong>{{ comment.user.username }}</strong>: {{ comment.text|highlight_mentions|safe }}
+            {% if user == comment.user %}
+              <a href="{% url 'delete_comment' comment.id %}" class="btn btn-link btn-sm text-danger ms-2 p-0">Delete</a>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div class="text-muted">No comments yet.</div>
+        {% endfor %}
+      </div>
+      <form method="post" action="{% url 'comment_post' post.id %}" class="d-flex">
+        {% csrf_token %}
+        <input type="text" name="comment" class="form-control me-2" placeholder="Add a comment..." required>
+        <button type="submit" class="btn btn-primary btn-sm">Post</button>
+      </form>
+    </div>
+    <p class="mt-2">{{ post.caption|highlight_mentions|safe }}</p>
+  </div>
+{% empty %}
+  <p>No posts yet.</p>
+{% endfor %}
+{% endblock %}

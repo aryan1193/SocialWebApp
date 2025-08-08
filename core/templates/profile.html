@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="d-flex align-items-center mb-3">
+      {% if user_profile.profile.profile_pic %}
+        <img src="{{ user_profile.profile.profile_pic.url }}" class="profile-pic me-3" alt="Profile pic">
+      {% else %}
+        <img src="/static/default-profile.png" class="profile-pic me-3" alt="Profile pic">
+      {% endif %}
+      <div>
+        <h3>{{ user_profile.username }}</h3>
+        <p>{{ user_profile.profile.bio }}</p>
+        <span class="me-3"><strong>{{ followers_count }}</strong> followers</span>
+        <span><strong>{{ following_count }}</strong> following</span>
+        {% if user != user_profile %}
+          <form method="post" action="{% url 'follow_toggle' user_profile.username %}">
+            {% csrf_token %}
+            {% if is_following %}
+              <button class="btn btn-outline-danger btn-sm mt-2">Unfollow</button>
+            {% else %}
+              <button class="btn btn-outline-primary btn-sm mt-2">Follow</button>
+            {% endif %}
+          </form>
+        {% endif %}
+      </div>
+    </div>
+    <h5 class="mt-4">Posts</h5>
+    {% for post in posts %}
+      <div class="post-card p-3 mb-4">
+        <img src="{{ post.image.url }}" class="post-img mb-2" alt="Post image">
+        <p>{{ post.caption }}</p>
+        <span class="text-muted" style="font-size:0.9em;">{{ post.created_at|date:'M d, Y H:i' }}</span>
+      </div>
+    {% empty %}
+      <p>No posts yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
